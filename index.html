@@ -479,6 +479,7 @@
                 <p class="text-[10px] font-semibold uppercase tracking-wide text-emerald-700 mb-2">Tandatangan tersimpan</p>
                 <img id="saved-signature-image" alt="Pratonton tandatangan tersimpan" class="h-12 max-w-full object-contain">
                 <p class="text-[10px] text-slate-500 mt-1">Lukis tandatangan baharu di bawah untuk menggantikannya.</p>
+                <button type="button" onclick="clearSavedSignature()" class="mt-2 text-[11px] font-semibold text-rose-600 hover:text-rose-700">Padam tandatangan tersimpan</button>
             </div>
 
             <!-- Signature Canvas Container -->
@@ -768,6 +769,21 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             hasSigned = false;
             document.getElementById('sign-placeholder').classList.remove('hidden');
+        }
+
+        function clearSavedSignature() {
+            try {
+                localStorage.removeItem(SIGN_STORAGE_KEY);
+                const preview = document.getElementById('saved-signature-preview');
+                const previewImage = document.getElementById('saved-signature-image');
+                if (previewImage) previewImage.removeAttribute('src');
+                if (preview) preview.classList.add('hidden');
+                clearSignature();
+                initSignatureState();
+                showToast('Tandatangan tersimpan telah dipadam.');
+            } catch (err) {
+                showToast('Tidak dapat memadam tandatangan tersimpan.');
+            }
         }
 
         function saveSignature() {
