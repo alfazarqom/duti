@@ -384,7 +384,7 @@
                 <span>Konfirmasi &amp; Tandatangan</span>
             </button>
             <!-- Tombol Imbas QR (Tampil setelah ditandatangani & disimpan) -->
-            <button id="btn-imbas-qr" onclick="openVerifyModal()" class="hidden w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
+            <button id="btn-imbas-qr" onclick="openQrModal()" class="hidden w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
                 <i data-lucide="qr-code" class="w-4 h-4"></i>
                 <span>Imbas QR</span>
             </button>
@@ -439,6 +439,39 @@
         <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2.5 rounded-full text-xs font-medium shadow-xl flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 z-50">
             <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
             <span id="toast-msg">Berjaya disalin!</span>
+        </div>
+
+        <!-- QR Payment Modal (Dibuka dari tombol Imbas QR) -->
+        <div id="qr-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+            <div class="bg-white w-full max-w-[360px] rounded-3xl p-6 text-center shadow-2xl transform transition-all">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-base font-extrabold text-lhdn-navy">Imbas QR Pembayaran</h3>
+                    <button onclick="closeQrModal()" class="p-1.5 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-500 transition">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- QR Image Container -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 mb-4 flex items-center justify-center">
+                    <img
+                        src="https://uploads.onecompiler.io/43yjyvk8s/1798181029969/File%20(16).jpg"
+                        alt="QR Pembayaran RM 1,850.00"
+                        class="w-full max-w-[240px] h-auto rounded-xl object-contain"
+                        onerror="this.onerror=null; this.src='https://placehold.co/240x240/f1f5f9/0B2545?text=QR+Code';"
+                    />
+                </div>
+
+                <!-- Jumlah Pembayaran -->
+                <div class="bg-lhdn-navy text-white rounded-2xl p-4 mb-4">
+                    <p class="text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Jumlah Pembayaran</p>
+                    <p class="text-2xl font-extrabold tracking-tight text-lhdn-gold mt-0.5">RM 1,850.00</p>
+                    <p class="text-[11px] text-blue-100 mt-1">Biaya Transfer Internasional (SWIFT)</p>
+                </div>
+
+                <button onclick="closeQrModal()" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition active:scale-95">
+                    Tutup
+                </button>
+            </div>
         </div>
 
         <!-- Verification Modal -->
@@ -539,6 +572,19 @@
 
         function closeVerifyModal() {
             const modal = document.getElementById('verify-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // QR Payment Modal Controls
+        function openQrModal() {
+            const modal = document.getElementById('qr-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeQrModal() {
+            const modal = document.getElementById('qr-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
