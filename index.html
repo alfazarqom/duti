@@ -229,7 +229,7 @@
                                     <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
                                     Menunggu Pembayaran
                                 </span>
-                                <h3 class="text-xs text-blue-200 font-medium mt-3">Total Tagihan (SWIFT)</h3>
+                                <h3 class="text-xs text-blue-200 font-medium mt-3">Jumlah Bil (SWIFT)</h3>
                                 <p class="text-3xl font-extrabold tracking-tight text-lhdn-gold mt-0.5">RM 1,850.00</p>
                             </div>
                             <div class="w-10 h-10 bg-white/10 rounded-2xl flex items-center justify-center border border-white/10 shrink-0">
@@ -261,7 +261,7 @@
 
                         <!-- Line Items -->
                         <div class="space-y-3 pt-1">
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rincian Tagihan</p>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Butiran Bil</p>
 
                             <!-- Item 1: Paid -->
                             <div class="flex items-start justify-between gap-3 p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100">
@@ -287,7 +287,7 @@
                                         <i data-lucide="globe" class="w-4 h-4"></i>
                                     </div>
                                     <div>
-                                        <p class="text-xs font-bold text-slate-800">Biaya Transfer Internasional</p>
+                                        <p class="text-xs font-bold text-slate-800">Caj Pindahan Antarabangsa</p>
                                         <p class="text-[11px] text-slate-500 mt-0.5">SWIFT / Bank Koresponden</p>
                                         <span class="inline-block mt-1.5 px-2 py-0.5 bg-amber-100 text-amber-700 font-bold rounded-full text-[9px] uppercase tracking-wide">Pending</span>
                                     </div>
@@ -308,7 +308,7 @@
                                 <span class="font-medium text-emerald-600">- RM 500.00</span>
                             </div>
                             <div class="flex items-center justify-between text-slate-500">
-                                <span>Biaya SWIFT (Perlu Dibayar)</span>
+                                <span>Caj SWIFT (Perlu Dibayar)</span>
                                 <span class="font-semibold text-slate-800">RM 1,850.00</span>
                             </div>
                             <div class="flex items-center justify-between pt-2 border-t border-slate-100">
@@ -435,12 +435,12 @@
 
         <!-- Bottom Action Bar (Fixed outside Main Content) -->
         <nav class="shrink-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 flex items-center gap-3 z-30 no-print">
-            <!-- Tombol Konfirmasi (Tampil sebelum ditandatangani) -->
+            <!-- Butang Pengesahan (Dipaparkan sebelum ditandatangani) -->
             <button id="btn-konfirmasi" onclick="openSignBottomSheet()" class="w-full bg-lhdn-navy hover:bg-lhdn-blue text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
                 <i data-lucide="pen-tool" class="w-4 h-4"></i>
-                <span>Konfirmasi &amp; Tandatangan</span>
+                <span>Sahkan &amp; Tandatangan</span>
             </button>
-            <!-- Tombol Imbas QR (Tampil setelah ditandatangani & disimpan) -->
+            <!-- Butang Imbas QR (Dipaparkan selepas ditandatangani & disimpan) -->
             <button id="btn-imbas-qr" onclick="openQrModal()" class="hidden w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
                 <i data-lucide="qr-code" class="w-4 h-4"></i>
                 <span>Imbas QR</span>
@@ -522,7 +522,7 @@
                 <div class="bg-lhdn-navy text-white rounded-2xl p-4 mb-4">
                     <p class="text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Jumlah Pembayaran</p>
                     <p class="text-2xl font-extrabold tracking-tight text-lhdn-gold mt-0.5">RM 1,850.00</p>
-                    <p class="text-[11px] text-blue-100 mt-1">Biaya Transfer Internasional (SWIFT)</p>
+                    <p class="text-[11px] text-blue-100 mt-1">Caj Pindahan Antarabangsa (SWIFT)</p>
                 </div>
 
                 <button onclick="closeQrModal()" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition active:scale-95">
