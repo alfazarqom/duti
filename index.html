@@ -433,17 +433,19 @@
 
         </main>
 
-        <!-- Bottom Action Bar (Fixed outside Main Content) -->
-        <nav class="shrink-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 flex items-center gap-3 z-30 no-print">
-            <!-- Butang Pengesahan (Dipaparkan sebelum ditandatangani) -->
+        <!-- Bottom Action Bar -->
+        <nav class="shrink-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 flex items-center gap-2 z-30 no-print">
             <button id="btn-konfirmasi" onclick="openSignBottomSheet()" class="w-full bg-lhdn-navy hover:bg-lhdn-blue text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
                 <i data-lucide="pen-tool" class="w-4 h-4"></i>
-                <span>Sahkan &amp; Tandatangan</span>
+                <span>Tandatangan</span>
             </button>
-            <!-- Butang Imbas QR (Dipaparkan selepas ditandatangani & disimpan) -->
-            <button id="btn-imbas-qr" onclick="openQrModal()" class="hidden w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
+            <button id="btn-imbas-qr" onclick="openQrModal()" class="hidden flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
                 <i data-lucide="qr-code" class="w-4 h-4"></i>
                 <span>Imbas QR</span>
+            </button>
+            <button id="btn-ubah-tandatangan" onclick="openSignBottomSheet()" class="hidden shrink-0 px-3 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold items-center justify-center gap-1.5 transition" aria-label="Ubah tandatangan">
+                <i data-lucide="pen-line" class="w-4 h-4"></i>
+                <span>Ubah</span>
             </button>
         </nav>
 
@@ -454,7 +456,7 @@
             <div class="flex items-center justify-between mb-3">
                 <div>
                     <h3 class="text-base font-extrabold text-lhdn-navy">Tandatangan Digital</h3>
-                    <p class="text-[11px] text-slate-500">Sila tandatangan di ruang bawah untuk pengesahan.</p>
+                    <p class="text-[11px] text-slate-500">Lukis tandatangan anda di ruang bawah.</p>
                 </div>
                 <button onclick="closeSignBottomSheet()" class="p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-500 transition">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -467,18 +469,26 @@
                     <i data-lucide="user" class="w-4 h-4"></i>
                 </div>
                 <div class="min-w-0">
-                    <p class="text-[10px] text-slate-400 uppercase font-semibold leading-tight">Nama Penandatangan</p>
+                    <p class="text-[10px] text-slate-400 uppercase font-semibold leading-tight">Nama pada contoh</p>
                     <p class="text-xs font-bold text-slate-800 truncate">Mohd Hassan Bin Sulaiman</p>
                 </div>
             </div>
 
+            <!-- Saved signature preview -->
+            <div id="saved-signature-preview" class="hidden mb-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+                <p class="text-[10px] font-semibold uppercase tracking-wide text-emerald-700 mb-2">Tandatangan tersimpan</p>
+                <img id="saved-signature-image" alt="Pratonton tandatangan tersimpan" class="h-12 max-w-full object-contain">
+                <p class="text-[10px] text-slate-500 mt-1">Lukis tandatangan baharu di bawah untuk menggantikannya.</p>
+            </div>
+
             <!-- Signature Canvas Container -->
             <div class="relative w-full h-44 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl overflow-hidden touch-none">
-                <canvas id="signature-canvas" class="w-full h-full cursor-crosshair block"></canvas>
+                <canvas id="signature-canvas" class="w-full h-full cursor-crosshair block" style="touch-action:none"></canvas>
                 <span id="sign-placeholder" class="absolute inset-0 flex items-center justify-center text-xs text-slate-400 pointer-events-none">
                     Tandatangan di sini
                 </span>
             </div>
+            <p class="text-[10px] text-slate-400 mt-2">Tandatangan ini disimpan pada peranti untuk demonstrasi sahaja, bukan pengesahan rasmi.</p>
 
             <div class="flex items-center gap-3 mt-4">
                 <button onclick="clearSignature()" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
@@ -487,7 +497,7 @@
                 </button>
                 <button onclick="saveSignature()" class="flex-1 bg-lhdn-navy hover:bg-lhdn-blue text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md transition active:scale-95">
                     <i data-lucide="check-circle" class="w-4 h-4"></i>
-                    <span>Simpan &amp; Sahkan</span>
+                    <span>Simpan Tandatangan</span>
                 </button>
             </div>
         </div>
@@ -653,7 +663,7 @@
             modal.classList.remove('flex');
         }
 
-        // Signature State & LocalStorage Logic
+        // Signature State & LocalStorage Logic (demonstration only)
         const SIGN_STORAGE_KEY = 'lhdn_akte_setem_signature';
         let canvas, ctx;
         let isDrawing = false;
@@ -663,14 +673,19 @@
             const savedSign = localStorage.getItem(SIGN_STORAGE_KEY);
             const btnKonfirmasi = document.getElementById('btn-konfirmasi');
             const btnImbasQr = document.getElementById('btn-imbas-qr');
-            if (!btnKonfirmasi || !btnImbasQr) return;
+            const btnUbah = document.getElementById('btn-ubah-tandatangan');
+            if (!btnKonfirmasi || !btnImbasQr || !btnUbah) return;
 
             if (savedSign) {
                 btnKonfirmasi.classList.add('hidden');
                 btnImbasQr.classList.remove('hidden');
+                btnUbah.classList.remove('hidden');
+                btnUbah.classList.add('flex');
             } else {
                 btnKonfirmasi.classList.remove('hidden');
                 btnImbasQr.classList.add('hidden');
+                btnUbah.classList.add('hidden');
+                btnUbah.classList.remove('flex');
             }
         }
 
@@ -678,32 +693,40 @@
             canvas = document.getElementById('signature-canvas');
             const rect = canvas.getBoundingClientRect();
             const dpr = window.devicePixelRatio || 1;
-            canvas.width = rect.width * dpr;
-            canvas.height = rect.height * dpr;
+            canvas.width = Math.max(1, Math.round(rect.width * dpr));
+            canvas.height = Math.max(1, Math.round(rect.height * dpr));
             ctx = canvas.getContext('2d');
-            ctx.scale(dpr, dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.strokeStyle = '#0B2545';
             ctx.lineWidth = 2.5;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             hasSigned = false;
             document.getElementById('sign-placeholder').classList.remove('hidden');
+
+            const savedSign = localStorage.getItem(SIGN_STORAGE_KEY);
+            const preview = document.getElementById('saved-signature-preview');
+            const previewImage = document.getElementById('saved-signature-image');
+            if (savedSign) {
+                previewImage.src = savedSign;
+                preview.classList.remove('hidden');
+            } else {
+                previewImage.removeAttribute('src');
+                preview.classList.add('hidden');
+            }
         }
 
         function getPointerPos(e) {
             const rect = canvas.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            return {
-                x: clientX - rect.left,
-                y: clientY - rect.top
-            };
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top };
         }
 
         function startDraw(e) {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
             isDrawing = true;
             hasSigned = true;
             document.getElementById('sign-placeholder').classList.add('hidden');
+            if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
             const pos = getPointerPos(e);
             ctx.beginPath();
             ctx.moveTo(pos.x, pos.y);
@@ -726,20 +749,18 @@
             const backdrop = document.getElementById('sign-sheet-backdrop');
             const sheet = document.getElementById('sign-bottom-sheet');
             backdrop.classList.remove('hidden');
-            // Trigger reflow for smooth slide-up animation
-            setTimeout(() => {
+            requestAnimationFrame(() => {
                 sheet.classList.remove('translate-y-full');
-                setupCanvas();
-            }, 10);
+                setTimeout(setupCanvas, 50);
+            });
         }
 
         function closeSignBottomSheet() {
             const backdrop = document.getElementById('sign-sheet-backdrop');
             const sheet = document.getElementById('sign-bottom-sheet');
             sheet.classList.add('translate-y-full');
-            setTimeout(() => {
-                backdrop.classList.add('hidden');
-            }, 300);
+            setTimeout(() => backdrop.classList.add('hidden'), 300);
+            stopDraw();
         }
 
         function clearSignature() {
@@ -754,30 +775,26 @@
                 showToast('Sila buat tandatangan terlebih dahulu.');
                 return;
             }
-            const dataUrl = canvas.toDataURL('image/png');
             try {
-                localStorage.setItem(SIGN_STORAGE_KEY, dataUrl);
-                showToast('Tandatangan berjaya disimpan!');
+                localStorage.setItem(SIGN_STORAGE_KEY, canvas.toDataURL('image/png'));
+                showToast('Tandatangan berjaya disimpan pada peranti.');
                 closeSignBottomSheet();
                 initSignatureState();
             } catch (err) {
-                showToast('Gagal menyimpan tandatangan.');
+                showToast('Gagal menyimpan tandatangan. Ruang storan mungkin tidak mencukupi.');
             }
         }
 
-        // Attach canvas listeners and initialize state on load
         window.addEventListener('DOMContentLoaded', () => {
             initSignatureState();
             const sigCanvas = document.getElementById('signature-canvas');
-            sigCanvas.addEventListener('mousedown', startDraw);
-            sigCanvas.addEventListener('mousemove', draw);
-            window.addEventListener('mouseup', stopDraw);
+            sigCanvas.addEventListener('pointerdown', startDraw);
+            sigCanvas.addEventListener('pointermove', draw);
+            sigCanvas.addEventListener('pointerup', stopDraw);
+            sigCanvas.addEventListener('pointercancel', stopDraw);
+            sigCanvas.addEventListener('lostpointercapture', stopDraw);
 
-            sigCanvas.addEventListener('touchstart', startDraw, { passive: false });
-            sigCanvas.addEventListener('touchmove', draw, { passive: false });
-            window.addEventListener('touchend', stopDraw);
-
-            // Block pinch-to-zoom, gesture zoom, double-tap zoom, and Ctrl+wheel zoom
+        // Block pinch-to-zoom, gesture zoom, double-tap zoom, and Ctrl+wheel zoom
             document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
             document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
             document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
