@@ -144,9 +144,28 @@
       background: var(--primary);
     }
 
+    .actions a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+
     .print {
       color: var(--primary-dark);
       background: #e7f2eb;
+    }
+
+    @media (max-width: 520px) {
+      .actions {
+        flex-direction: column;
+      }
+
+      .actions a,
+      .actions button {
+        width: 100%;
+        min-height: 50px;
+      }
     }
 
     footer {
@@ -314,7 +333,7 @@
         </div>
       </section>
 
-      <section class="section">
+      <section class="section" id="semak">
         <h2>E. Pengakuan Pemohon</h2>
 
         <div class="field">
@@ -352,7 +371,7 @@
       </div>
 
       <div class="actions">
-        <button class="submit" type="submit">Semak Borang</button>
+        <a class="submit" href="deposit.html">Semak Borang</a>
         <button class="print" type="button"
                 onclick="window.print()">Cetak Borang</button>
       </div>
