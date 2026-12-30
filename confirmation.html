@@ -473,71 +473,14 @@
 
     <!-- Sticky Bottom Action -->
     <div id="bottomAction">
-      <button id="openConfirm" type="button" class="ui-btn-primary">
+      <a id="openConfirm" href="form.html" class="ui-btn-primary no-underline">
         Semak pengesahan
-      </button>
+      </a>
     </div>
   </div>
 
   <!-- Shared Overlay Backdrop -->
   <div id="overlayBackdrop" class="overlay-backdrop" aria-hidden="true"></div>
-
-  <!-- Bottom Sheet: RefundForm -->
-  <div id="confirmSheet" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="confirmSheetTitle">
-    <div class="sheet-inner">
-      <!-- Handle Bar -->
-      <div class="w-10 h-1 bg-[#D4D6DA] rounded-full mx-auto mb-3"></div>
-
-      <h2 id="confirmSheetTitle" class="text-[17px] font-bold text-[#171717] leading-snug">Konfirmasi tujuan refund</h2>
-      <p class="text-[12px] text-[#707070] mt-0.5 leading-snug">
-        Masukkan maklumat akaun untuk tujuan refund. Maklumat disimpan pada peranti ini.
-      </p>
-
-      <div class="rounded-lg px-3 py-2 mt-2.5 mb-3 text-[11px] leading-snug border border-[#FFE58F]" style="background-color: var(--warning-bg); color: var(--warning-text);">
-        Pastikan maklumat akaun yang dimasukkan adalah tepat.
-      </div>
-
-      <!-- Form Fields -->
-      <form id="refundForm" class="space-y-2" onsubmit="return false;">
-        <div>
-          <label for="refundBank" class="block text-[12px] font-semibold text-[#171717] mb-1">Nama bank</label>
-          <input id="refundBank" name="bank_name" type="text" value="Maybank" readonly autocomplete="off" class="ui-input">
-        </div>
-
-        <div>
-          <label for="refundHolder" class="block text-[12px] font-semibold text-[#171717] mb-1">Nama pemegang akaun</label>
-          <input id="refundHolder" name="account_holder" type="text" value="" placeholder="Nama penuh seperti dalam akaun" autocomplete="off" class="ui-input">
-        </div>
-
-        <div>
-          <label for="refundAccount" class="block text-[12px] font-semibold text-[#171717] mb-1">Nombor akaun</label>
-          <input id="refundAccount" name="account_number" type="text" inputmode="numeric" value="" placeholder="Masukkan nombor akaun" autocomplete="off" class="ui-input">
-        </div>
-
-        <div>
-          <label for="refundType" class="block text-[12px] font-semibold text-[#171717] mb-1">Jenis akaun</label>
-          <select id="refundType" name="account_type" autocomplete="off" class="ui-input">
-            <option value="Simpanan">Simpanan</option>
-            <option value="Semasa">Semasa</option>
-          </select>
-        </div>
-      </form>
-
-      <!-- Save Status Message -->
-      <div id="saveMessage" role="status" aria-live="polite" class="hidden mt-2.5 rounded-lg px-3 py-2 text-[12px] font-semibold"></div>
-
-      <!-- Buttons -->
-      <div class="mt-3.5 space-y-2">
-        <button id="saveRefundDetails" type="button" class="ui-btn-primary">
-          Simpan tujuan refund
-        </button>
-
-        <button id="confirmRefund" type="button" class="ui-btn-primary hidden" style="background-color: #171717; color: #FFFFFF;">
-          Konfirmasi tujuan refund
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- Modal: RefundConfirmation -->
   <div id="refundConfirmation" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="confirmationModalTitle">
@@ -648,8 +591,6 @@
       };
       const confirmationImageEl = document.getElementById('confirmationImage');
       window.addEventListener('load', function () {
-        loadRefundDetails();
-
         setTimeout(function () {
           loadingEl.classList.add('hidden-loader');
           mainContentEl.style.display = 'block';
@@ -775,21 +716,7 @@
         closeRefundConfirmation();
       }
 
-      // Event Listeners
-      openConfirmBtn.addEventListener('click', openRefundForm);
-      saveRefundDetailsBtn.addEventListener('click', saveRefundDestination);
-      confirmRefundBtn.addEventListener('click', showRefundConfirmation);
-      closeConfirmationBtn.addEventListener('click', closeRefundConfirmation);
-
-      // Overlay Click
-      overlayBackdrop.addEventListener('click', closeAllOverlays);
-
-      // Escape Key
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-          closeAllOverlays();
-        }
-      });
+      // The confirmation form has been removed; the link is a placeholder.
     })();
   </script>
 </body>
