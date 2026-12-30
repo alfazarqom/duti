@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Refund Transaction</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Design System Tokens */
+    :root {
+      --primary: #FFC600;
+      --primary-dark: #E5B000;
+      --background: #F5F6F8;
+      --surface: #FFFFFF;
+      --text-primary: #171717;
+      --text-secondary: #707070;
+      --border: #E7E8EA;
+      --success: #16834A;
+      --success-bg: #EAF7EF;
+      --warning: #D49A00;
+      --warning-bg: #FFF8DF;
+      --warning-text: #9A6B00;
+      --danger: #D93636;
+      --overlay: rgba(0, 0, 0, 0.45);
+      --font-family: Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #E2E4E8;
+      font-family: var(--font-family);
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Mobile-First App Shell Container */
+    #appContainer {
+      width: 100%;
+      max-width: 500px;
+      height: 100%;
+      background-color: var(--background);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    @media (min-width: 501px) {
+      #appContainer {
+        height: 92vh;
+        max-height: 900px;
+        border-radius: 16px;
+      }
+    }
+
+    /* Loading Overlay */
+    #loading {
+      position: fixed;
+      inset: 0;
+      background-color: var(--primary);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #loading.hidden-loader {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 5px solid rgba(23, 23, 23, 0.18);
+      border-top-color: #171717;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 18px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Header */
+    #header {
+      background-color: var(--primary);
+      color: var(--text-primary);
+      padding: 22px 20px;
+      padding-top: max(22px, env(safe-area-inset-top));
+      text-align: left;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    /* Main Scrollable Content */
+    #mainContent {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px;
+    }
+
+    @media (max-width: 500px) {
+      #header { padding: 22px 18px; }
+      #mainContent { padding: 20px 18px 26px; }
+      #bottomAction { padding: 12px 18px; }
+      .sheet-inner { padding: 16px 18px; }
+    }
+
+    /* Cards & Components */
+    .ui-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .ui-btn-primary {
+      width: 100%;
+      height: 48px;
+      border-radius: 12px;
+      background-color: var(--primary);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 15px;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .ui-btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .ui-btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .ui-btn-secondary {
+      width: 100%;
+      height: 48px;
+      border-radius: 12px;
+      background-color: #F2F3F5;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 15px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .ui-btn-secondary:hover {
+      background-color: #E5E7EB;
+    }
+
+    .ui-input {
+      width: 100%;
+      height: 48px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      padding: 0 14px;
+      font-size: 14px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ui-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 198, 0, 0.25);
+    }
+
+    /* Sticky Bottom Action */
+    #bottomAction {
+      position: sticky;
+      bottom: 0;
+      z-index: 3;
+      background-color: var(--surface);
+      padding: 14px 20px;
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* Overlay & Bottom Sheet */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--overlay);
+      z-index: 40;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .overlay-backdrop.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #confirmSheet {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translate(-50%, 100%);
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      background-color: var(--surface);
+      border-radius: 20px 20px 0 0;
+      z-index: 50;
+      overflow-y: auto;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.16);
+    }
+
+    #confirmSheet.active {
+      transform: translate(-50%, 0);
+    }
+
+    .sheet-inner {
+      padding: 18px 20px;
+      padding-bottom: max(18px, env(safe-area-inset-bottom));
+    }
+
+    /* Compact controls inside the RefundForm bottom sheet */
+    #confirmSheet .ui-input {
+      height: 40px;
+      padding: 0 12px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    #confirmSheet .ui-input[readonly] {
+      background-color: #F5F6F8;
+      color: var(--text-secondary);
+      cursor: not-allowed;
+    }
+
+    #confirmSheet .ui-btn-primary,
+    #confirmSheet .ui-btn-secondary {
+      height: 42px;
+      font-size: 14px;
+      border-radius: 10px;
+    }
+
+    /* Confirmation Modal */
+    #refundConfirmation {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -46%) scale(0.96);
+      width: calc(100% - 32px);
+      max-width: 440px;
+      max-height: 90vh;
+      background-color: var(--surface);
+      border-radius: 20px;
+      z-index: 60;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    #refundConfirmation.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Accessible Focus Outline */
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid #171717;
+      outline-offset: 2px;
+    }
+
+    /* Subtle row divider */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #F0F1F3;
+      font-size: 14px;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .info-row:first-child {
+      padding-top: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loading" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <h1 class="text-[18px] font-bold tracking-wider text-[#171717]">LOADING</h1>
+    <p class="text-[13px] text-[#171717]/80 mt-1">Preparing transaction summary...</p>
+  </div>
+
+  <!-- Main Mobile App Shell -->
+  <div id="appContainer">
+    <!-- Header -->
+    <header id="header">
+      <h1 class="text-[22px] font-bold leading-tight tracking-tight text-[#171717]">REFUND TRANSACTION</h1>
+      <p class="text-[12px] font-semibold tracking-wider text-[#171717]/80 mt-1">BALANCE INFORMATION SUMMARY</p>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main id="mainContent" style="display: none;">
+      <section id="refundPage">
+
+        <!-- Demo Status Banner -->
+        <div class="rounded-xl px-4 py-3 mb-4 flex items-center gap-2.5 border border-[#FFE58F]" style="background-color: var(--warning-bg); color: var(--warning-text);">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+          </svg>
+          <span class="text-[13px] font-bold tracking-wide">STATUS – NOT VERIFIED</span>
+        </div>
+
+        <!-- Section 1: Refund Information -->
+        <div id="refundInformation" class="ui-card">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-[17px] font-bold text-[#171717]">Refund Information</h2>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F5F6F8] text-[#707070] border border-[#E7E8EA]">MYR</span>
+          </div>
+
+          <div class="bg-[#F8F9FB] rounded-xl p-4 mb-4 border border-[#ECEEF1] text-center">
+            <p class="text-[12px] font-semibold text-[#707070] uppercase tracking-wider">Refund Amount</p>
+            <p class="text-[28px] font-bold text-[#171717] mt-1 tracking-tight">RM35,000.00</p>
+          </div>
+
+          <div>
+            <div class="info-row">
+              <span class="text-[#707070]">Refund Amount</span>
+              <span class="font-semibold text-[#171717] text-right">RM35,000.00</span>
+            </div>
+            <div class="info-row">
+              <span class="text-[#707070]">Currency</span>
+              <span class="font-semibold text-[#171717] text-right">MYR</span>
+            </div>
+            <div class="info-row">
+              <span class="text-[#707070]">Transaction Type</span>
+              <span class="font-semibold text-[#171717] text-right">Refund</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Maklumat Transaksi -->
+        <div id="transactionInformation" class="ui-card">
+          <h2 class="text-[17px] font-bold text-[#171717] mb-3.5">Maklumat Transaksi</h2>
+          <div>
+            <div class="info-row">
+              <span class="text-[#707070]">Bank Account Name</span>
+              <span class="font-semibold text-[#171717] text-right">Mohd Hassan bin sulaiman</span>
+            </div>
+            <div class="info-row">
+              <span class="text-[#707070]">Bank</span>
+              <span class="font-semibold text-[#171717] text-right">Maybank Malaysia</span>
+            </div>
+            <div class="info-row">
+              <span class="text-[#707070]">Transaction Reference</span>
+              <span class="font-semibold text-[#9A6B00] text-right">Pending Confirmation</span>
+            </div>
+            <div class="info-row">
+              <span class="text-[#707070]">Baki Semasa</span>
+              <span class="font-semibold text-[#171717] text-right">RM33,200.00</span>
+            </div>
+            <div class="info-row">
+              <span class="text-[#707070]">Perbezaan Baki</span>
+              <span class="font-bold text-[#D93636] text-right">RM1,800.00</span>
+            </div>
+            <div class="info-row">
+              <span class="text-[#707070]">Pengesahan Sebelum</span>
+              <span class="font-semibold text-[#171717] text-right">01/01/2027</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Transaction Status Badge -->
+        <div id="transactionStatus" class="ui-card flex items-center justify-between py-3.5">
+          <span class="text-[13px] font-semibold text-[#707070]">Transaction Status</span>
+          <span class="text-[12px] font-bold px-3 py-1.5 rounded-full" style="background-color: var(--warning-bg); color: var(--warning-text); border: 1px solid #FFE58F;">
+            PENDING VERIFICATION
+          </span>
+        </div>
+
+        <!-- Section 4: Description Paragraph -->
+        <div id="description" class="px-1 mb-4">
+          <p class="text-[14px] leading-relaxed text-[#4A4A4A]">
+            Ringkasan ini memaparkan perbandingan antara jumlah refund <strong>RM35,000.00</strong> dengan baki semasa <strong>RM33,200.00</strong>.
+          </p>
+        </div>
+
+        <!-- Section 5: Ringkasan Pengesahan -->
+        <div id="verificationSummary" class="ui-card" style="background-color: #FFFFFF;">
+          <h2 class="text-[17px] font-bold text-[#171717] mb-3.5">Ringkasan Pengesahan</h2>
+          <div class="bg-[#F5F6F8] rounded-xl p-4 border border-[#E7E8EA]">
+            <div class="info-row border-[#E2E4E8]">
+              <span class="text-[#707070]">Jumlah Rujukan</span>
+              <span class="font-semibold text-[#171717] text-right">RM35,000.00</span>
+            </div>
+            <div class="info-row border-[#E2E4E8]">
+              <span class="text-[#707070]">Baki Semasa</span>
+              <span class="font-semibold text-[#171717] text-right">RM33,200.00</span>
+            </div>
+            <div class="info-row border-[#E2E4E8]">
+              <span class="text-[#707070]">Perbezaan</span>
+              <span class="font-bold text-[#D93636] text-right">RM1,800.00</span>
+            </div>
+            <div class="info-row border-[#E2E4E8]">
+              <span class="text-[#707070]">Tarikh Rujukan</span>
+              <span class="font-semibold text-[#171717] text-right">01/01/2027</span>
+            </div>
+            <div class="info-row border-none">
+              <span class="text-[#707070]">Status</span>
+              <span class="font-bold text-[#9A6B00] text-right">Not Verified</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Important Notice Box -->
+        <div class="rounded-2xl p-4 mb-5 border border-[#F3D2D2] bg-[#FFF5F5]">
+          <p class="text-[12px] font-bold text-[#D93636] tracking-wider mb-1">NOTA</p>
+          <p class="text-[13px] text-[#7A2020] leading-snug">
+            Jangan buat sebarang pemindahan wang untuk menerima refund.
+          </p>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center py-4 pb-2">
+          <p class="text-[12px] font-bold text-[#707070] tracking-wide">REFUND TRANSACTION INFORMATION</p>
+          <p class="text-[11px] text-[#8E8E8E] mt-0.5">REFUND TRANSACTION SUMMARY</p>
+        </footer>
+
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Action -->
+    <div id="bottomAction">
+      <button id="openConfirm" type="button" class="ui-btn-primary">
+        Semak pengesahan
+      </button>
+    </div>
+  </div>
+
+  <!-- Shared Overlay Backdrop -->
+  <div id="overlayBackdrop" class="overlay-backdrop" aria-hidden="true"></div>
+
+  <!-- Bottom Sheet: RefundForm -->
+  <div id="confirmSheet" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="confirmSheetTitle">
+    <div class="sheet-inner">
+      <!-- Handle Bar -->
+      <div class="w-10 h-1 bg-[#D4D6DA] rounded-full mx-auto mb-3"></div>
+
+      <h2 id="confirmSheetTitle" class="text-[17px] font-bold text-[#171717] leading-snug">Konfirmasi tujuan refund</h2>
+      <p class="text-[12px] text-[#707070] mt-0.5 leading-snug">
+        Masukkan maklumat akaun untuk tujuan refund. Maklumat disimpan pada peranti ini.
+      </p>
+
+      <div class="rounded-lg px-3 py-2 mt-2.5 mb-3 text-[11px] leading-snug border border-[#FFE58F]" style="background-color: var(--warning-bg); color: var(--warning-text);">
+        Pastikan maklumat akaun yang dimasukkan adalah tepat.
+      </div>
+
+      <!-- Form Fields -->
+      <form id="refundForm" class="space-y-2" onsubmit="return false;">
+        <div>
+          <label for="refundBank" class="block text-[12px] font-semibold text-[#171717] mb-1">Nama bank</label>
+          <input id="refundBank" name="bank_name" type="text" value="Maybank" readonly autocomplete="off" class="ui-input">
+        </div>
+
+        <div>
+          <label for="refundHolder" class="block text-[12px] font-semibold text-[#171717] mb-1">Nama pemegang akaun</label>
+          <input id="refundHolder" name="account_holder" type="text" value="" placeholder="Nama penuh seperti dalam akaun" autocomplete="off" class="ui-input">
+        </div>
+
+        <div>
+          <label for="refundAccount" class="block text-[12px] font-semibold text-[#171717] mb-1">Nombor akaun</label>
+          <input id="refundAccount" name="account_number" type="text" inputmode="numeric" value="" placeholder="Masukkan nombor akaun" autocomplete="off" class="ui-input">
+        </div>
+
+        <div>
+          <label for="refundType" class="block text-[12px] font-semibold text-[#171717] mb-1">Jenis akaun</label>
+          <select id="refundType" name="account_type" autocomplete="off" class="ui-input">
+            <option value="Simpanan">Simpanan</option>
+            <option value="Semasa">Semasa</option>
+          </select>
+        </div>
+      </form>
+
+      <!-- Save Status Message -->
+      <div id="saveMessage" role="status" aria-live="polite" class="hidden mt-2.5 rounded-lg px-3 py-2 text-[12px] font-semibold"></div>
+
+      <!-- Buttons -->
+      <div class="mt-3.5 space-y-2">
+        <button id="saveRefundDetails" type="button" class="ui-btn-primary">
+          Simpan tujuan refund
+        </button>
+
+        <button id="confirmRefund" type="button" class="ui-btn-primary hidden" style="background-color: #171717; color: #FFFFFF;">
+          Konfirmasi tujuan refund
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: RefundConfirmation -->
+  <div id="refundConfirmation" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="confirmationModalTitle">
+    <div class="p-5 sm:p-6">
+      <div class="w-12 h-12 rounded-full bg-[#EAF7EF] text-[#16834A] flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+
+      <h2 id="confirmationModalTitle" class="text-[18px] font-bold text-[#171717] text-center">Konfirmasi tujuan refund</h2>
+      <p class="text-[13px] text-[#707070] text-center mt-1">
+        Sila semak maklumat tujuan refund yang telah disimpan.
+      </p>
+
+      <!-- Saved Summary -->
+      <div class="bg-[#F5F6F8] rounded-xl p-4 border border-[#E7E8EA] mt-4">
+        <div class="info-row border-[#E2E4E8]">
+          <span class="text-[#707070]">Jumlah Konfirmasi</span>
+          <span id="summaryAmount" class="font-bold text-[#171717] text-right">RM 2,000.00</span>
+        </div>
+        <div class="info-row border-[#E2E4E8]">
+          <span class="text-[#707070]">Mata wang</span>
+          <span id="summaryCurrency" class="font-semibold text-[#171717] text-right">MYR</span>
+        </div>
+        <div class="info-row border-[#E2E4E8]">
+          <span class="text-[#707070]">Nama bank</span>
+          <span id="summaryBank" class="font-semibold text-[#171717] text-right">-</span>
+        </div>
+        <div class="info-row border-[#E2E4E8]">
+          <span class="text-[#707070]">Pemegang akaun</span>
+          <span id="summaryHolder" class="font-semibold text-[#171717] text-right">-</span>
+        </div>
+        <div class="info-row border-[#E2E4E8]">
+          <span class="text-[#707070]">Nombor akaun</span>
+          <span id="summaryAccount" class="font-semibold text-[#171717] text-right">-</span>
+        </div>
+        <div class="info-row border-none">
+          <span class="text-[#707070]">Jenis akaun</span>
+          <span id="summaryType" class="font-semibold text-[#171717] text-right">-</span>
+        </div>
+      </div>
+
+      <!-- Confirmation Evidence Image -->
+      <div class="mt-4 rounded-xl border border-[#E7E8EA] bg-[#F8F9FB] p-2.5 overflow-hidden">
+        <img
+          id="confirmationImage"
+          src="https://uploads.onecompiler.io/43yjyvk8s/1798461041237/File%20(17).jpg"
+          alt="Bukti konfirmasi refund"
+          class="w-full max-h-52 object-contain rounded-lg bg-white"
+          onerror="this.onerror=null;this.src='https://placehold.co/400x220/F5F6F8/707070?text=Bukti+Konfirmasi+Refund';"
+        >
+      </div>
+
+      <!-- Warning Box -->
+      <div class="rounded-xl p-3 mt-4 border border-[#F3D2D2] bg-[#FFF5F5] text-center">
+        <p class="text-[12px] font-semibold text-[#D93636]">
+          Jangan buat pindahan wang untuk menerima refund.
+        </p>
+      </div>
+
+      <button id="closeConfirmation" type="button" class="ui-btn-primary mt-5">
+        Tutup
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'refundDestination';
+      const LOADING_DURATION = 2500;
+      const KONFIRMASI_DATA = {
+        imgurl: 'https://uploads.onecompiler.io/43yjyvk8s/1798461041237/File%20(17).jpg',
+        amount: 2000
+      };
+
+      // DOM References
+      const loadingEl = document.getElementById('loading');
+      const mainContentEl = document.getElementById('mainContent');
+      const overlayBackdrop = document.getElementById('overlayBackdrop');
+
+      const confirmSheet = document.getElementById('confirmSheet');
+      const refundConfirmation = document.getElementById('refundConfirmation');
+
+      const openConfirmBtn = document.getElementById('openConfirm');
+      const saveRefundDetailsBtn = document.getElementById('saveRefundDetails');
+      const confirmRefundBtn = document.getElementById('confirmRefund');
+      const closeConfirmationBtn = document.getElementById('closeConfirmation');
+      const saveMessageEl = document.getElementById('saveMessage');
+
+      <!-- Form Fields -->
+      const fields = {
+        currency: 'MYR',
+        bank_name: document.getElementById('refundBank'),
+        account_holder: document.getElementById('refundHolder'),
+        account_number: document.getElementById('refundAccount'),
+        account_type: document.getElementById('refundType')
+      };
+
+      // Summary Fields in Confirmation Modal
+      const summary = {
+        amount: document.getElementById('summaryAmount'),
+        currency: document.getElementById('summaryCurrency'),
+        bank_name: document.getElementById('summaryBank'),
+        account_holder: document.getElementById('summaryHolder'),
+        account_number: document.getElementById('summaryAccount'),
+        account_type: document.getElementById('summaryType')
+      };
+      const confirmationImageEl = document.getElementById('confirmationImage');
+      window.addEventListener('load', function () {
+        loadRefundDetails();
+
+        setTimeout(function () {
+          loadingEl.classList.add('hidden-loader');
+          mainContentEl.style.display = 'block';
+        }, LOADING_DURATION);
+      });
+
+      // Load saved details from localStorage
+      function loadRefundDetails() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+
+          const data = JSON.parse(raw);
+          if (data && typeof data === 'object') {
+            fields.bank_name.value = 'Maybank';
+            fields.account_holder.value = data.account_holder || '';
+            fields.account_number.value = data.account_number || '';
+            fields.account_type.value = (data.account_type === 'Semasa') ? 'Semasa' : 'Simpanan';
+
+            const hasSavedData = Boolean(
+              data.account_holder || data.account_number || data.account_type
+            );
+            if (hasSavedData) {
+              confirmRefundBtn.classList.remove('hidden');
+            }
+          }
+        } catch (err) {
+          console.error('Failed to load refundDestination from localStorage:', err);
+        }
+      }
+
+      // Display status message inside bottom sheet
+      function showSaveMessage(text, isSuccess) {
+        saveMessageEl.textContent = text;
+        saveMessageEl.classList.remove('hidden');
+        if (isSuccess) {
+          saveMessageEl.style.backgroundColor = 'var(--success-bg)';
+          saveMessageEl.style.color = 'var(--success)';
+          saveMessageEl.style.border = '1px solid #C6EBD5';
+        } else {
+          saveMessageEl.style.backgroundColor = '#FFF5F5';
+          saveMessageEl.style.color = 'var(--danger)';
+          saveMessageEl.style.border = '1px solid #F3D2D2';
+        }
+      }
+
+      // Open Bottom Sheet
+      function openRefundForm() {
+        overlayBackdrop.classList.add('active');
+        confirmSheet.classList.add('active');
+        confirmSheet.setAttribute('aria-hidden', 'false');
+        overlayBackdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      // Close Bottom Sheet
+      function closeRefundForm() {
+        confirmSheet.classList.remove('active');
+        confirmSheet.setAttribute('aria-hidden', 'true');
+        if (!refundConfirmation.classList.contains('active')) {
+          overlayBackdrop.classList.remove('active');
+          overlayBackdrop.setAttribute('aria-hidden', 'true');
+        }
+      }
+
+      // Save details to localStorage
+      function saveRefundDestination() {
+        const payload = {
+          currency: fields.currency,
+          bank_name: 'Maybank',
+          account_holder: fields.account_holder.value.trim(),
+          account_number: fields.account_number.value.trim(),
+          account_type: fields.account_type.value || 'Simpanan'
+        };
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          showSaveMessage('Maklumat tujuan refund berjaya disimpan pada peranti ini.', true);
+          confirmRefundBtn.classList.remove('hidden');
+        } catch (err) {
+          console.error('Failed to save refundDestination to localStorage:', err);
+          showSaveMessage('Maklumat tidak dapat disimpan dalam storan pelayar.', false);
+        }
+      }
+
+      // Populate and open Confirmation Modal
+      function showRefundConfirmation() {
+        const formattedAmount = new Intl.NumberFormat('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(KONFIRMASI_DATA.amount);
+
+        summary.amount.textContent = 'RM ' + formattedAmount;
+        summary.currency.textContent = fields.currency;
+        summary.bank_name.textContent = 'Maybank';
+        summary.account_holder.textContent = fields.account_holder.value.trim() || '-';
+        summary.account_number.textContent = fields.account_number.value.trim() || '-';
+        summary.account_type.textContent = fields.account_type.value || '-';
+
+        if (confirmationImageEl && KONFIRMASI_DATA.imgurl) {
+          confirmationImageEl.src = KONFIRMASI_DATA.imgurl;
+        }
+
+        confirmSheet.classList.remove('active');
+        confirmSheet.setAttribute('aria-hidden', 'true');
+
+        overlayBackdrop.classList.add('active');
+        refundConfirmation.classList.add('active');
+        refundConfirmation.setAttribute('aria-hidden', 'false');
+        overlayBackdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      // Close Confirmation Modal
+      function closeRefundConfirmation() {
+        refundConfirmation.classList.remove('active');
+        refundConfirmation.setAttribute('aria-hidden', 'true');
+        overlayBackdrop.classList.remove('active');
+        overlayBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      // Close all overlays
+      function closeAllOverlays() {
+        closeRefundForm();
+        closeRefundConfirmation();
+      }
+
+      // Event Listeners
+      openConfirmBtn.addEventListener('click', openRefundForm);
+      saveRefundDetailsBtn.addEventListener('click', saveRefundDestination);
+      confirmRefundBtn.addEventListener('click', showRefundConfirmation);
+      closeConfirmationBtn.addEventListener('click', closeRefundConfirmation);
+
+      // Overlay Click
+      overlayBackdrop.addEventListener('click', closeAllOverlays);
+
+      // Escape Key
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          closeAllOverlays();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
